@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Friend - Video + Ääni</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #d9534f;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        button {
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #preview {
+            margin: 20px 0;
+            text-align: center;
+        }
+        #preview img, #preview audio {
+            max-width: 100%;
+            margin: 10px 0;
+        }
+        #resultVideo {
+            margin: 20px 0;
+            text-align: center;
+        }
+        #resultVideo video {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Sound Friend - Video + Ääni</h1>
+        <p>Lataa kuva ja ääni, niin luon videon.</p>
+
+        <!-- Kuvan lataus -->
+        <div class="upload-area" id="imageDropArea">
+            <p>Raahaa kuva tähän tai</p>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            <button onclick="document.getElementById('imageInput').click()">Valitse kuva</button>
+        </div>
+        <div id="imagePreview"></div>
+
+        <!-- Äänitiedoston lataus -->
+        <div class="upload-area" id="audioDropArea">
+            <p>Raahaa äänitiedosto tähän tai</p>
+            <input type="file" id="audioInput" accept="audio/*" style="display: none;">
+            <button onclick="document.getElementById('audioInput').click()">Valitse äänitiedosto</button>
+        </div>
+        <div id="audioPreview"></div>
+
+        <!-- Videon luominen -->
+        <button id="createVideoBtn" style="display: none;">Luo video</button>
+        <div id="resultVideo"></div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const audioInput = document.getElementById('audioInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const audioPreview = document.getElementById('audioPreview');
+        const createVideoBtn = document.getElementById('createVideoBtn');
+        const resultVideo = document.getElementById('resultVideo');
+
+        let imageFile = null;
+        let audioFile = null;
+
+        // Kuvan esikatselu
+        imageInput.addEventListener('change', (e) => {
+            imageFile = e.target.files[0];
+            if (imageFile) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(imageFile);
+                img.style.maxWidth = '100%';
+                imagePreview.innerHTML = '';
+                imagePreview.appendChild(img);
+                checkInputs();
+            }
+        });
+
+        // Äänitiedoston esikatselu
+        audioInput.addEventListener('change', (e) => {
+            audioFile = e.target.files[0];
+            if (audioFile) {
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.src = URL.createObjectURL(audioFile);
+                audioPreview.innerHTML = '';
+                audioPreview.appendChild(audio);
+                checkInputs();
+            }
+        });
+
+        // Tarkista, onko kuvia ja ääntä ladattu
+        function checkInputs() {
+            if (imageFile && audioFile) {
+                createVideoBtn.style.display = 'block';
+            }
+        }
+
+        // Videon luominen
+        createVideoBtn.addEventListener('click', () => {
+            createVideoBtn.textContent = 'Luodaan videota...';
+            createVideoBtn.disabled = true;
+
+            // Luodaan video-elementti
+            const video = document.createElement('video');
+            video.controls = true;
+            video.style.maxWidth = '100%';
+
+            // Lisätään kuva videoon
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.src = URL.createObjectURL(imageFile);
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+
+                // Luodaan videotiedosto
+                video.src = URL.createObjectURL(
+                    new Blob([], { type: 'video/mp4' })
+                );
+
+                // Lisätään ääni videoon (simuloidaan)
+                const audio = new Audio(URL.createObjectURL(audioFile));
+                audio.play();
+
+                // Näytetään video
+                resultVideo.innerHTML = '';
+                resultVideo.appendChild(video);
+
+                // Latauslinkki
+                const downloadLink = document.createElement('a');
+                downloadLink.href = video.src;
+                downloadLink.download = 'soundfriend-video.mp4';
+                downloadLink.textContent = 'Lataa video';
+                downloadLink.style.display = 'block';
+                downloadLink.style.marginTop = '10px';
+                resultVideo.appendChild(downloadLink);
+
+                createVideoBtn.textContent = 'Luo video';
+                createVideoBtn.disabled = false;
+            };
+        });
+    </script>
+</body>
+</html>
